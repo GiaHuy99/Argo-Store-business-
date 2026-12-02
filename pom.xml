@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.7</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.agrostore</groupId>
+    <artifactId>agrostore-backend</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>agrostore-backend</name>
+    <description>AgroStore management system API</description>
+
+    <properties>
+        <java.version>25</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.12.6</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.12.6</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.12.6</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot3</artifactId>
+            <version>2.3.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- INV-06 integration tests: real MySQL 8.4 in a throw-away container -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!--
+              Testcontainers suites are named *IT (contracts §H). Surefire does not pick that
+              suffix up, so without Failsafe they would silently never run. They execute in
+              `verify`; `mvn test` stays fast and runs the unit tests only. Every *IT class is
+              gated on a Docker daemon being present, so both goals pass on a machine without one.
+            -->
+            <!--
+              CRITICAL-S2: the JWT secret, the refresh-token pepper and the admin password now
+              come from the environment with no hardcoded fallback, and the application refuses
+              to start without them (SecretsStartupCheck). The test JVMs supply their own
+              throw-away values here so `mvn verify` needs no developer environment; the admin
+              and sample-staff passwords stay unset, so no seeded account exists in a test run.
+              agrostore.demo-data=true keeps DebtDemoDataIT's fixture (MEDIUM-S8 gated it off
+              by default).
+
+              agrostore.rate-limit.enabled=false is the one central place the request budgets are
+              lifted for tests: a contract IT makes more calls in one method than a clerk makes in
+              a minute. It replaces the five scattered `@MockitoBean IpRateLimiter` overrides the
+              review flagged. The limiters are exercised deliberately by RateLimitGuardTest,
+              ApiRateLimitFilterTest, AuthRateLimitFilterTest, ClientIpResolverTest and
+              RateLimitIT, which re-enable them through @TestPropertySource (inlined test
+              properties outrank these system properties).
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <app.jwt.secret>YWdyb3N0b3JlLXRlc3Qtb25seS1qd3Qtc2lnbmluZy1rZXktMDAwMQ==</app.jwt.secret>
+                        <app.refresh-token.pepper>agrostore-test-only-refresh-token-pepper-0001</app.refresh-token.pepper>
+                        <agrostore.demo-data>true</agrostore.demo-data>
+                        <agrostore.rate-limit.enabled>false</agrostore.rate-limit.enabled>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <app.jwt.secret>YWdyb3N0b3JlLXRlc3Qtb25seS1qd3Qtc2lnbmluZy1rZXktMDAwMQ==</app.jwt.secret>
+                        <app.refresh-token.pepper>agrostore-test-only-refresh-token-pepper-0001</app.refresh-token.pepper>
+                        <agrostore.demo-data>true</agrostore.demo-data>
+                        <agrostore.rate-limit.enabled>false</agrostore.rate-limit.enabled>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

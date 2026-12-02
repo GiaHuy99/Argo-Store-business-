@@ -1,0 +1,8 @@
+# Validates the signing secrets against the Environment before any bean is created, so that a
+# misconfigured deployment reports the variable name instead of a JwtService bean-creation
+# stack trace. Registered here, not in META-INF/spring/*.imports: Spring Boot resolves
+# EnvironmentPostProcessor through spring.factories, and the .imports convention applies only
+# to AutoConfiguration. A file in the wrong place is silently ignored, which is why
+# SecretsRegistrationTest asserts this entry.
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.agrostore.auth.config.SecretsEnvironmentPostProcessor

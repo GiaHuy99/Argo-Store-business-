@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.agrostore.debt.it.ReturnOnCreditSaleIT
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.600 s -- in com.agrostore.debt.it.ReturnOnCreditSaleIT

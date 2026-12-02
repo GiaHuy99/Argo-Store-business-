@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.agrostore.reports.it.RealizedProfitIT
+-------------------------------------------------------------------------------
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.245 s -- in com.agrostore.reports.it.RealizedProfitIT
